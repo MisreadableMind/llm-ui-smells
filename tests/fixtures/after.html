@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>LLM UI smells and how to avoid them</title>
+<meta name="description" content="Language models add decoration to interfaces that no user needs, and the guide gives the cause and the fix for each pattern.">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #111;
+    --ink-2: #4a4a4a;
+    --rule: #d6d6d6;
+    --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: #fff; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--ink);
+    font: 19px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 48px; }
+
+  .top { border-bottom: 1px solid var(--rule); }
+  .top .wrap { display: flex; justify-content: space-between; align-items: center; height: 68px; }
+  .site { font-weight: 700; font-size: 17px; text-decoration: none; }
+  .top a.read { font-size: 17px; }
+
+  .hero { padding: 112px 0 104px; }
+  h1 {
+    font-size: clamp(44px, 6.4vw, 88px);
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin: 0 0 28px;
+    max-width: 11em;
+  }
+  .lead { font-size: 24px; line-height: 1.45; color: var(--ink-2); max-width: 30em; margin: 0 0 40px; }
+  .actions { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block;
+    background: var(--ink);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 18px;
+    padding: 16px 28px;
+    border-radius: 2px;
+  }
+  .btn:hover { background: #333; }
+
+  section.part { border-top: 3px solid var(--ink); padding-top: 28px; margin-bottom: 112px; }
+  h2 { font-size: 38px; line-height: 1.15; letter-spacing: -0.015em; margin: 0 0 32px; }
+  p { margin: 0 0 20px; }
+
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .rows li {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 32px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .rows li:first-child { padding-top: 0; }
+  .rows .name { font-weight: 700; }
+
+  .smells { list-style: none; margin: 0; padding: 0; counter-reset: smell; }
+  .smells li { border-bottom: 1px solid var(--rule); }
+  .smells a {
+    display: grid;
+    grid-template-columns: 48px 300px minmax(0, 1fr);
+    gap: 0 32px;
+    padding: 18px 0;
+    text-decoration: none;
+  }
+  .smells li:first-child a { padding-top: 0; }
+  .smells .n { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .smells .name { font-weight: 700; }
+  .smells .desc { color: var(--ink-2); }
+  .smells a:hover .name { text-decoration: underline; }
+
+  blockquote {
+    margin: 0 0 28px;
+    padding: 2px 0 2px 28px;
+    border-left: 4px solid var(--ink);
+    font-size: 24px;
+    line-height: 1.5;
+    max-width: 34em;
+  }
+  blockquote p { margin: 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 17px; line-height: 1.5; margin: 0 0 24px; }
+  th { text-align: left; font-size: 16px; padding: 0 20px 10px 0; border-bottom: 2px solid var(--ink); }
+  td { padding: 14px 20px 14px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  td:first-child { font-weight: 700; width: 220px; }
+
+  .rule-statement { font-size: 36px; line-height: 1.3; font-weight: 700; letter-spacing: -0.015em; max-width: 22em; margin: 0 0 36px; }
+
+  @media (max-width: 860px) {
+    .wrap { padding: 0 20px; }
+    body { font-size: 18px; }
+    .hero { padding: 64px 0 72px; }
+    .lead { font-size: 21px; }
+    h2 { font-size: 30px; }
+    section.part { margin-bottom: 80px; }
+    .rows li { grid-template-columns: 1fr; gap: 4px; }
+    .smells a { grid-template-columns: 36px minmax(0, 1fr); }
+    .smells .desc { grid-column: 2; }
+    blockquote { font-size: 20px; padding-left: 20px; }
+    td:first-child { width: auto; }
+    .rule-statement { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap">
+    <a class="site" href="#top">LLM UI smells</a>
+    <a class="read" href="index.html">Read the guide</a>
+  </div>
+</div>
+
+<main class="wrap" id="top">
+
+  <header class="hero">
+    <h1>LLM UI smells and how to avoid them</h1>
+    <p class="lead">Language models add decoration to interfaces that no user needs. The guide names each pattern, explains why models produce it and gives the fix.</p>
+    <div class="actions">
+      <a class="btn" href="index.html">Read the guide</a>
+      <a href="#checklist">Go to the checklist</a>
+    </div>
+  </header>
+
+  <section class="part" id="causes">
+    <h2>Why models produce slop</h2>
+    <ul class="rows">
+      <li><span class="name">Distributional convergence</span><span>Without constraints, a model’s visual choices converge on the average of the generic Tailwind, Dribbble and tutorial pages scraped between 2019 and 2024.</span></li>
+      <li><span class="name">The RLHF flamboyance bias</span><span>Models are tuned on human ratings (RLHF), and raters who work fast give higher scores to output that looks high-effort than to output that is restrained.</span></li>
+      <li><span class="name">Context leakage</span><span>Instructions given to the model reappear as copy the user reads, so a request to run the tool in the browser becomes a headline about client-side processing.</span></li>
+    </ul>
+  </section>
+
+  <section class="part" id="smells">
+    <h2>The smells</h2>
+    <ol class="smells">
+      <li><a href="index.html#smell-1"><span class="n">1</span><span class="name">Monospace eyebrows</span><span class="desc">Uppercase monospace labels above headings that already say what the section is.</span></a></li>
+      <li><a href="index.html#smell-2"><span class="n">2</span><span class="name">Context leakage</span><span class="desc">Copy about the build tool, the architecture or the prompt instead of the user’s task.</span></a></li>
+      <li><a href="index.html#smell-3"><span class="n">3</span><span class="name">Pulsing badges</span><span class="desc">Status dots and pills on states that never change.</span></a></li>
+      <li><a href="index.html#smell-4"><span class="n">4</span><span class="name">Purple and aurora</span><span class="desc">Indigo-violet gradients and blurred background blobs taken from the template average.</span></a></li>
+      <li><a href="index.html#smell-5"><span class="n">5</span><span class="name">Fingernail cards</span><span class="desc">Tabbed cards nested inside more cards where spacing would separate the content.</span></a></li>
+      <li><a href="index.html#smell-6"><span class="n">6</span><span class="name">Emoji decoration</span><span class="desc">An emoji in front of every heading, link and bullet.</span></a></li>
+      <li><a href="index.html#smell-7"><span class="n">7</span><span class="name">Marketing copy</span><span class="desc">Startup slogans on screens that should say what they do.</span></a></li>
+      <li><a href="index.html#smell-8"><span class="n">8</span><span class="name">The tasteful-AI trap</span><span class="desc">Cream paper, editorial serifs and terracotta, the over-correction away from purple.</span></a></li>
+    </ol>
+  </section>
+
+  <section class="part" id="checklist">
+    <h2>Checklist before shipping</h2>
+    <table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Pass condition</th></tr></thead>
+      <tbody>
+        <tr><td>Motivation</td><td>Every animation, gradient and border communicates state or hierarchy.</td></tr>
+        <tr><td>Eyebrows</td><td>Monospace tags and numbers appear only in real terminal output or serial numbers.</td></tr>
+        <tr><td>Telemetry</td><td>Badges and status pills appear only for dynamic, critical or non-default states.</td></tr>
+        <tr><td>Leakage</td><td>User-facing copy is about the user’s task, not the developer’s stack or prompt history.</td></tr>
+        <tr><td>Copy voice</td><td>Direct, plain-spoken nouns and verbs that name what things do.</td></tr>
+        <tr><td>Containers</td><td>Whitespace and contrast in type set the structure of the layout.</td></tr>
+        <tr><td>Iconography</td><td>Monochrome or single-palette icons, each with a defined function.</td></tr>
+      </tbody>
+    </table>
+    <p>The guide pairs each check with the <a href="index.html#checklist">red flag that fails it</a>.</p>
+  </section>
+
+  <section class="part" id="motivated-move">
+    <h2>The motivated move</h2>
+    <blockquote><p>A camera move should follow something that matters to the story, and so should every animation on a screen.</p></blockquote>
+    <p>An interface follows the same rule: each animation, gradient and border has to show state or point the user to the next action.</p>
+  </section>
+
+  <section class="part" id="rule">
+    <p class="rule-statement">If a design choice exists only to announce that its creator knew how to make it, delete it.</p>
+    <a class="btn" href="index.html">Read the guide</a>
+  </section>
+
+</main>
+</body>
+</html>
